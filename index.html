@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14283f">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Egitto 2027 – Itinerario con la guida</title>
+<style>
+:root{--bg:#eef1ef;--surf:#fff;--ink:#14283f;--mute:#5a6b7b;--line:#cfd8d6;--teal:#1e7f7d;--gold:#a87a1c;--goldbg:#f6ecd3;--tealbg:#dcefee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c2b;--surf:#172a3f;--ink:#e6edf3;--mute:#9db0c1;--line:#2b4259;--teal:#4cc3bf;--gold:#e0b04f;--goldbg:#3a3118;--tealbg:#16403f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c2b;--surf:#172a3f;--ink:#e6edf3;--mute:#9db0c1;--line:#2b4259;--teal:#4cc3bf;--gold:#e0b04f;--goldbg:#3a3118;--tealbg:#16403f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-weight:600;line-height:1.2;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+header h1{font-size:2rem}
+header p{color:var(--mute);margin:.4rem 0 0}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:18px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.cnt{font-size:.85rem;color:var(--mute)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.ctl label{display:flex;gap:6px;align-items:center;font-size:.9rem;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:.85rem;text-align:left;cursor:pointer;min-width:74px}
+.tab b{display:block;font-size:1rem}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.star{border-color:var(--gold);border-width:2px}
+.tab:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.day h2{font-size:1.6rem;margin-top:6px}
+.sub{color:var(--mute);margin:.3rem 0 14px}
+.note{background:var(--goldbg);border-left:4px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:.95rem}
+.tl{list-style:none;margin:16px 0 0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.st{position:relative;margin:0 0 12px;padding:12px 14px;background:var(--surf);border:1px solid var(--line);border-radius:10px}
+.st::before{content:"";position:absolute;left:-26px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid var(--bg)}
+.st.extra::before{background:var(--gold)}
+.st.done{opacity:.6}
+.st.done .nm{text-decoration:line-through}
+.row{display:flex;gap:10px;align-items:flex-start}
+.row input{margin-top:5px;width:20px;height:20px;flex:0 0 auto;accent-color:var(--teal)}
+.tm{font-size:.8rem;color:var(--mute)}
+.nm{font-weight:600;font-size:1.02rem;background:none;border:0;color:inherit;padding:0;text-align:left;cursor:pointer;font-family:inherit}
+.pill{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--goldbg);color:var(--gold);margin-left:6px;font-weight:600}
+.det{display:none;margin:8px 0 0 30px;font-size:.93rem;color:var(--ink)}
+.st.open .det{display:block}
+.nav{display:flex;justify-content:space-between;margin-top:20px;gap:10px}
+.nav button{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+.reset{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Egitto 2027: il vostro itinerario</h1>
+<p>2–10 gennaio · Stefano ed Emanuela · con focus su Saqqara e Alessandria</p>
+</header>
+<div class="bar"><i id="pb"></i></div>
+<div class="cnt" id="cnt"></div>
+<div class="ctl">
+<label><input type="checkbox" id="ex" checked> Mostra proposte extra (in oro)</label>
+<button class="reset" id="rs">Azzera spunte</button>
+</div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<main id="day" class="day"></main>
+<div class="nav"><button id="pv">Giorno precedente</button><button id="nx">Giorno successivo</button></div>
+</div>
+<script>
+var D=[
+{d:"Sab 2 gen",t:"Arrivo e prima sera a Giza",p:"Great Pyramid Inn",s:"Atterraggio alle 17:30: la giornata è breve, si riposa.",st:[
+{h:"12:45",n:"Volo E5543 Bergamo–Cairo",x:"Arrivo alle 17:30 al Terminal 1. Passaporto e visto: controllateli prima di partire.",g:"p"},
+{h:"Sera",n:"Trasferimento privato all’hotel",x:"L’accompagnatore vi aspetta in aeroporto. Dalla terrazza del Great Pyramid Inn vedete le tre piramidi.",g:"p"},
+{h:"Sera",n:"Cena sulla terrazza",x:"I pasti non sono inclusi oggi. Ristorante in hotel con servizio fino a tardi.",g:"p"}]},
+{d:"Dom 3 gen",t:"Giza e Grand Egyptian Museum",p:"Great Pyramid Inn",s:"Programma già confermato, con una cena speciale la sera.",st:[
+{h:"Mattina",n:"Piramidi di Cheope, Chefren e Micerino",x:"L’ingresso all’interno delle piramidi non è incluso. Chefren è meno affollata e vale il supplemento.",g:"p"},
+{h:"Mattina",n:"Sfinge e Tempio della Valle",x:"La Sfinge era un monolite scolpito nella roccia dell’altopiano, vicino al complesso di Chefren.",g:"p"},
+{h:"Pranzo",n:"Pranzo in ristorante locale",x:"Incluso nel pacchetto.",g:"p"},
+{h:"Pomeriggio",n:"Grand Egyptian Museum",x:"Tesori di Tutankhamon, Museo delle Barche di Cheope, Scalinata Principale e statua di Ramses II.",g:"p"},
+{h:"Sera",n:"Cena a casa di una famiglia egiziana",x:"Dalle 15:00, circa 4 ore: si cucina insieme. Alternativa: tuk tuk a Nazlet el-Samman. Scegliete una sola delle due: l’indomani si parte presto.",g:"e"},
+{h:"Mattina (opz.)",n:"Sessione fotografica alle piramidi",x:"20 foto in album stampato. Va concordata con Sun Pyramids.",g:"e"}]},
+{d:"Lun 4 gen",t:"Fayoum",p:"Campo tenda nell’oasi",s:"Si lascia il Cairo: nelle prossime notti si dorme in tenda.",st:[
+{h:"Mattina",n:"Lago Qarun e cascate di Wadi Rayan",x:"Una depressione a 42 m sotto il livello del mare.",g:"p"},
+{h:"Giorno",n:"Wadi Hitan, la Valle delle Balene",x:"Sito UNESCO: scheletri di balene di circa 40 milioni di anni fa.",g:"p"},
+{h:"Pomeriggio",n:"Safari 4x4 e sandboarding",x:"Incluso nel pacchetto.",g:"p"}],nt:"A gennaio di notte nel deserto fa molto freddo: vestitevi a strati."},
+{d:"Mar 5 gen",t:"Oasi di Bahariya",p:"Qasr el Bawity",s:"Circa 6 ore di strada, 440 km.",st:[
+{h:"Mattina",n:"Trasferimento a Bahariya",x:"Partenza all’alba, pranzo all’arrivo.",g:"p"},
+{h:"Pomeriggio",n:"Lago Salato, Montagna Inglese, sorgenti calde",x:"Bagno possibile alle sorgenti di el Matar.",g:"p"}]},
+{d:"Mer 6 gen",t:"Deserto Nero e Deserto Bianco",p:"Campo nel Deserto Bianco",s:"Il paesaggio più surreale del viaggio.",st:[
+{h:"Mattina",n:"Deserto Nero e Montagna Divisa",x:"Rocce scure ricche di ferro.",g:"p"},
+{h:"Pomeriggio",n:"Montagna di Cristallo e Deserto Bianco",x:"Formazioni di gesso scolpite dal vento. Bagno portatile incluso.",g:"p"},
+{h:"Sera",n:"Cena e notte sotto le stelle",x:"Tenda: portate un sacco a pelo caldo se non è fornito.",g:"p"}]},
+{d:"Gio 7 gen",t:"Ritorno e arrivo ad Alessandria",p:"Paradise Inn Le Metropole",s:"Quasi 7 ore di viaggio: giornata di spostamento.",st:[
+{h:"Mattina",n:"Rientro attraverso Bahariya",x:"Colazione e partenza.",g:"p"},
+{h:"Sera",n:"Arrivo ad Alessandria",x:"Chiedete a Sun Pyramids l’orario di inizio del giorno dopo: potreste partire più tardi.",g:"p"}]},
+{d:"Ven 8 gen",t:"Alessandria in un giorno",p:"Cosmopolitan Plaza Inn, Cairo",s:"Dall’epoca greco-romana al Faro.",star:1,st:[
+{h:"09:00",n:"Catacombe di Kom el-Shuqafa",x:"Aprono alle 9: arrivate all’apertura. Scala a chiocciola, camera funeraria con Anubi e Sobek in abiti romani. 45–60 min.",g:"p"},
+{h:"10:15",n:"Colonna di Diocleziano e Serapeo",x:"Detta “di Pompeo” per un errore medievale: fu eretta per Diocleziano (circa 297 d.C.). Granito rosso di Assuan, quasi 27 m. 30 min a piedi dalle catacombe.",g:"p"},
+{h:"11:00",n:"Kom el-Dikka",x:"L’unico teatro romano d’Egitto, con terme e mosaici della Villa degli Uccelli. Non è nel programma base: chiedetelo alla guida.",g:"e"},
+{h:"12:45",n:"Pranzo di pesce sulla Corniche",x:"Il pranzo è incluso: fatevi portare nella zona di Anfushi.",g:"p"},
+{h:"14:30",n:"Museo Nazionale di Alessandria",x:"Reperti dall’epoca faraonica a quella islamica.",g:"p"},
+{h:"16:00",n:"Cittadella di Qaitbay",x:"Chiude alle 17:00. Fortezza mamelucca del XV secolo sulle fondamenta del Faro, una delle Sette Meraviglie.",g:"p"},
+{h:"Sera",n:"Rientro al Cairo (circa 3 ore)",x:"Notte al Cosmopolitan Plaza Inn.",g:"p"}],nt:"Oggi è venerdì: la Biblioteca di Alessandria è chiusa (il sabato chiude alle 14:00). Biglietterie spesso solo con carta."},
+{d:"Sab 9 gen",t:"Saqqara e il Cairo islamico",p:"Cosmopolitan Plaza Inn",s:"La giornata più piena: date a Saqqara almeno 3,5 ore.",star:1,st:[
+{h:"08:00",n:"Museo Imhotep",x:"Subito dopo l’ingresso: statue, rilievi e ricostruzioni del complesso di Djoser. 25–30 min.",g:"p"},
+{h:"08:30",n:"Piramide di Djoser e corte Heb-Sed",x:"La prima grande costruzione in pietra, opera di Imhotep (circa 2650 a.C.). Si nasce da una mastaba, poi si sovrappongono i gradoni. Il supplemento per scendere nel pozzo va verificato.",g:"p"},
+{h:"09:45",n:"Piramide di Unis",x:"Fuori sembra un cumulo di macerie. Dentro: i Testi delle Piramidi e un soffitto stellato. Il cunicolo è basso.",g:"p"},
+{h:"10:45",n:"Serapeum",x:"Gallerie per i tori Api, con oltre venti sarcofagi di granito e basalto da 60–70 tonnellate.",g:"p"},
+{h:"11:30",n:"Mastaba di Ti",x:"I più bei bassorilievi privati dell’Antico Regno: caccia nelle paludi, agricoltura, barche.",g:"p"},
+{h:"Pomeriggio",n:"Cittadella di Saladino",x:"Del 1173, con la moschea di Mohamed Ali detta “di Alabastro”.",g:"p"},
+{h:"Pomeriggio",n:"Via al-Muizz",x:"Museo a cielo aperto del Cairo fatimide, da Bab al-Futuh a Bab al-Nasr. Se il tempo stringe, riducete le moschee di Darb al-Asfar.",g:"p"},
+{h:"Tramonto",n:"Khan el-Khalili",x:"Ottone, profumi, rame, cotone. Contrattate con il sorriso. Il tour dello shopping nel pacchetto si può fondere con questa sera.",g:"p"}],nt:"Scarpe chiuse antiscivolo e una torcia. Tra Djoser/Unis e Serapeum c’è oltre 1 km su sabbia: l’autista vi aspetta fuori da ogni tappa."},
+{d:"Dom 10 gen",t:"Partenza",p:"Volo E5542 alle 08:55",s:"Notte corta: preparate le valigie la sera prima.",st:[
+{h:"05:00",n:"Partenza dall’hotel",x:"Il check-in chiude 1 ora prima del volo.",g:"p"},
+{h:"05:55",n:"Check-in al Terminal 1",x:"Bagaglio in stiva 30 kg, a mano 7 kg più un oggetto personale da 3 kg.",g:"p"},
+{h:"08:55",n:"Volo Cairo–Bergamo",x:"Arrivo previsto alle 11:55.",g:"p"}]}
+];
+var cur=0,K="egitto27",chk={};
+try{chk=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(chk))}catch(e){}}
+function total(){var a=0,b=0,ex=document.getElementById("ex").checked;D.forEach(function(d,i){d.st.forEach(function(s,j){if(s.g=="e"&&!ex)return;a++;if(chk[i+"-"+j])b++})});return[a,b]}
+function prog(){var t=total();document.getElementById("pb").style.width=(t[0]?t[1]/t[0]*100:0)+"%";document.getElementById("cnt").textContent=t[1]+" di "+t[0]+" tappe spuntate"}
+function tabs(){var h="";D.forEach(function(d,i){h+='<button class="tab'+(d.star?" star":"")+'" role="tab" aria-selected="'+(i==cur)+'" data-i="'+i+'"><b>G'+(i+1)+'</b>'+d.d+'</button>'});var el=document.getElementById("tabs");el.innerHTML=h;el.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){go(+b.dataset.i)}})}
+function render(){var d=D[cur],ex=document.getElementById("ex").checked,h='<h2>Giorno '+(cur+1)+': '+d.t+'</h2><p class="sub">'+d.d+' · Notte: '+d.p+'. '+d.s+'</p>';
+if(d.nt)h+='<div class="note">'+d.nt+'</div>';
+h+='<ol class="tl">';
+d.st.forEach(function(s,j){if(s.g=="e"&&!ex)return;var k=cur+"-"+j;h+='<li class="st'+(s.g=="e"?" extra":"")+(chk[k]?" done":"")+'" data-k="'+k+'"><div class="row"><input type="checkbox" aria-label="Fatto" '+(chk[k]?"checked":"")+'><div><div class="tm">'+s.h+'</div><button class="nm" aria-expanded="false">'+s.n+'</button>'+(s.g=="e"?'<span class="pill">proposta extra</span>':"")+'</div></div><div class="det">'+s.x+'</div></li>'});
+h+='</ol>';document.getElementById("day").innerHTML=h;
+document.querySelectorAll(".st").forEach(function(li){var k=li.dataset.k;li.querySelector("input").onchange=function(e){if(e.target.checked)chk[k]=1;else delete chk[k];li.classList.toggle("done",e.target.checked);save();prog()};var b=li.querySelector(".nm");b.onclick=function(){var o=li.classList.toggle("open");b.setAttribute("aria-expanded",o)}});
+document.getElementById("pv").disabled=cur==0;document.getElementById("nx").disabled=cur==D.length-1;prog()}
+function go(i){cur=i;tabs();render();try{location.hash="g"+(i+1)}catch(e){}var t=document.querySelector('.tab[aria-selected="true"]');if(t&&t.scrollIntoView)t.scrollIntoView({block:"nearest",inline:"center"})}
+document.getElementById("pv").onclick=function(){go(cur-1)};
+document.getElementById("nx").onclick=function(){go(cur+1)};
+document.getElementById("ex").onchange=function(){render()};
+document.getElementById("rs").onclick=function(){chk={};save();render()};
+var m=/^#g(\d)$/.exec(location.hash);if(m&&D[m[1]-1])cur=m[1]-1;
+tabs();render();
+window.addEventListener("hashchange",function(){var m=/^#g(\d)$/.exec(location.hash);if(m&&D[m[1]-1]&&m[1]-1!=cur){cur=m[1]-1;tabs();render()}});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
